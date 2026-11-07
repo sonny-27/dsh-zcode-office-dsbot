@@ -1,0 +1,13 @@
+# Independent DSH Office integration. Only original public-release skills are
+# included. No restricted or unverified ZCode/OpenAI asset collection is shipped.
+- insert:
+    - id: dsh-zcode-office
+      name: dsh-zcode-office
+# Register this package's skills/ directory as an additional discovery root on
+# the host-layer skill-filesystem row (same mechanism the agent presets use for
+# their bundled skills). Resolved from the INSTALLED package so no hard paths.
+- id: skill-filesystem
+  name: '@deepseek-ai/dsh-skill-filesystem'
+  config:
+    customSkillDirs:
+      - !!js "process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(new URL('package.json', baseUrl)).resolve('dsh-zcode-office/package.json')), 'skills')"
