@@ -1,43 +1,79 @@
 {
   "name": "dsh-zcode-office",
-  "version": "1.3.0",
-  "description": "Office creation workbench, precise document feedback and a user-managed template library for DSH.",
+  "version": "1.4.0",
+  "description": "Office workbench and local template library for DS Bot 0.4 and DeepSeek Harness.",
   "type": "module",
   "main": "index.js",
   "license": "Apache-2.0",
-  "repository": { "type": "git", "url": "git+https://github.com/sonny-27/dsh-zcode-office.git" },
-  "homepage": "https://github.com/sonny-27/dsh-zcode-office#readme",
-  "bugs": { "url": "https://github.com/sonny-27/dsh-zcode-office/issues" },
-  "keywords": ["dsh-plugin", "office", "pptx", "docx", "xlsx", "templates"],
-  "engines": { "node": ">=22.19", "dsh": "^0.2.1-rc.5 || ^0.2.2-rc.1" },
-  "files": ["*.js", "cordis.patch.yml", "native/*.py", "native/requirements.txt", "skills", "LICENSE", "NOTICE.md", "ATTRIBUTION.md", "THIRD-PARTY-NOTICES.md", "SECURITY.md", "CHANGELOG.md", "README.md", "docs"],
-  "dependencies": { "js-yaml": "4.3.2" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sonny-27/dsh-zcode-office-dsbot.git"
+  },
+  "homepage": "https://github.com/sonny-27/dsh-zcode-office-dsbot#readme",
+  "bugs": {
+    "url": "https://github.com/sonny-27/dsh-zcode-office-dsbot/issues"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "office",
+    "pptx",
+    "docx",
+    "xlsx",
+    "templates"
+  ],
+  "engines": {
+    "node": ">=22.19",
+    "dsh": "^0.2.1-rc.5 || ^0.2.2-rc.1"
+  },
+  "files": [
+    "*.js",
+    "cordis.patch.yml",
+    "native/*.py",
+    "native/requirements.txt",
+    "skills",
+    "LICENSE",
+    "NOTICE.md",
+    "ATTRIBUTION.md",
+    "THIRD-PARTY-NOTICES.md",
+    "SECURITY.md",
+    "CHANGELOG.md",
+    "README.md",
+    "docs"
+  ],
+  "dependencies": {
+    "js-yaml": "4.3.2"
+  },
   "peerDependencies": {
-    "@deepseek-ai/dsh-home-paths": "^0.2.1-rc.5 || ^0.2.2-rc.1",
-    "@deepseek-ai/dsh-tools": "^0.2.1-rc.5 || ^0.2.2-rc.1",
     "@deepseek-ai/dsh-fs": "^0.2.1-rc.5 || ^0.2.2-rc.1",
-    "@deepseek-ai/dsh-sandbox": "^0.2.1-rc.5 || ^0.2.2-rc.1"
+    "@deepseek-ai/dsh-home-paths": "^0.2.1-rc.5 || ^0.2.2-rc.1",
+    "@deepseek-ai/dsh-sandbox": "^0.2.1-rc.5 || ^0.2.2-rc.1",
+    "@deepseek-ai/dsh-tools": "^0.2.1-rc.5 || ^0.2.2-rc.1"
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "4.0.5",
-    "@deepseek-ai/dsh-home-paths": "0.2.1-rc.5",
-    "@deepseek-ai/dsh-tools": "0.2.1-rc.5",
     "@deepseek-ai/dsh-fs": "0.2.1-rc.5",
-    "@deepseek-ai/dsh-sandbox": "0.2.1-rc.5",
+    "@deepseek-ai/dsh-home-paths": "0.2.1-rc.5",
     "@deepseek-ai/dsh-host-webserver": "0.2.1-rc.5",
+    "@deepseek-ai/dsh-sandbox": "0.2.1-rc.5",
+    "@deepseek-ai/dsh-tools": "0.2.1-rc.5",
+    "esbuild": "0.28.2",
     "playwright": "1.64.0",
-    "react": "18.3.1",
-    "react-dom": "18.3.1"
+    "react": "19.2.9",
+    "react-dom": "19.2.9"
   },
   "scripts": {
     "test": "node --test test/*.test.js",
     "test:native": "python -m unittest discover -s test -p native*_test.py",
     "test:host": "node scripts/test-host.mjs",
     "test:browser": "node scripts/test-browser.mjs",
-    "check:public": "node scripts/check-public.mjs"
+    "check:public": "node scripts/check-public.mjs",
+    "build": "node scripts/build-dsbot.mjs",
+    "test:dsbot": "node scripts/test-dsbot.mjs"
   },
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
     "client": {
       "platform": "web",
       "inject": [
@@ -51,5 +87,9 @@
       ]
     }
   },
-  "exports": { ".": "./index.js", "./client": "./client.js", "./package.json": "./package.json" }
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  }
 }

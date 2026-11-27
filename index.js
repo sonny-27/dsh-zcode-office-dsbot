@@ -16,11 +16,14 @@ import { createTemplateMutationHandler } from './template-http.js'
 import { createTemplateTool } from './template-tool.js'
 import { resolveOfficeRuntime } from './runtime.js'
 import { createContentInspector, createContentInspectHandler } from './content-inspect.js'
+import { installDsBotUI, isStandaloneDsBot, officeAdmission } from './dsbot-host.js'
 
 export const name = 'dsh-zcode-office'
 export const inject = ['webServer']
 
 export function apply(ctx) {
+  const standalone = isStandaloneDsBot(ctx)
+  if (standalone) installDsBotUI(ctx)
   const require = createRequire(import.meta.url)
   const root = dirname(require.resolve('./package.json'))
   const { python, soffice } = resolveOfficeRuntime()
@@ -62,6 +65,8 @@ export function apply(ctx) {
   const disposers = routes.map(({ path, method, handler }) => ctx.webServer.register({
     kind: 'exact', path,
     handler(req, res) {
+      const refusal = officeAdmission(ctx, req, standalone)
+      if (refusal) { res.writeHead(refusal); return res.end() }
       if (req.method !== method.toUpperCase()) {
         res.writeHead(405, { allow: method.toUpperCase(), 'content-type': 'application/json; charset=utf-8' })
         return res.end(JSON.stringify({ error: 'Method not allowed' }))

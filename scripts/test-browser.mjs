@@ -16,8 +16,8 @@ import { resolveOfficeRuntime } from '../runtime.js'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const require = createRequire(process.env.OFFICE_DEV_REQUIRE ?? join(root, 'package.json'))
 const { chromium } = require('playwright')
-const react = join(dirname(require.resolve('react/package.json')), 'umd/react.development.js')
-const reactDom = join(dirname(require.resolve('react-dom/package.json')), 'umd/react-dom.development.js')
+const { build } = require('esbuild')
+const react = (await build({ stdin: { contents: "globalThis.React = require('react'); globalThis.ReactDOM = require('react-dom/client');", resolveDir: root }, bundle: true, platform: 'browser', write: false })).outputFiles[0].text
 const yaml = require('js-yaml')
 const runtime = resolveOfficeRuntime()
 const temporary = await mkdtemp(join(tmpdir(), 'dsh-office-public-browser-'))
@@ -61,11 +61,12 @@ const server = createServer(async (req, res) => {
       res.setHeader('content-type', 'application/json')
       return res.end(output)
     }
-    const scripts = { '/react.js': react, '/react-dom.js': reactDom, '/client.js': join(root, 'client.js') }
+    if (req.url === '/react.js') { res.writeHead(200, {'content-type':'text/javascript'}); return res.end(react) }
+    const scripts = { '/client.js': join(root, 'client.js') }
     if (scripts[url.pathname]) { res.setHeader('content-type', 'text/javascript'); return res.end(await readFile(scripts[url.pathname])) }
     const kind = url.searchParams.get('kind')
     res.setHeader('content-type', 'text/html; charset=utf-8')
-    res.end(`<!doctype html><html lang="zh"><meta charset="utf-8"><title>DSH Office - isolated demo</title><style>html,body,#root{margin:0;height:100%;font-family:Arial,'Microsoft YaHei',sans-serif;font-size:14px}button,input,select,textarea{font-family:inherit}</style><div id="root"></div><script src="/react.js"></script><script src="/react-dom.js"></script><script>
+    res.end(`<!doctype html><html lang="zh"><meta charset="utf-8"><title>DSH Office - isolated demo</title><style>html,body,#root{margin:0;height:100%;font-family:Arial,'Microsoft YaHei',sans-serif;font-size:14px}button,input,select,textarea{font-family:inherit}</style><div id="root"></div><script src="/react.js"></script><script>
       const UI=new Proxy({},{get:(_target,key)=>props=>React.createElement('span',{'aria-hidden':true,style:{fontSize:16,display:'inline-block',width:16,textAlign:'center'}},/Plus/.test(key)?'+':/Refresh/.test(key)?'↻':/Copy/.test(key)?'▣':/Send|ArrowUp/.test(key)?'↑':/Close/.test(key)?'×':/ChevronBack/.test(key)?'‹':/ChevronForward/.test(key)?'›':'·')});
       window.__ModuleLoader__={load:r=>window.plugin=r.factory(name=>name==='react'?React:UI)};
       window.__drafts={demo:'原有草稿：保留这一段。'};window.__created=[];window.__sent=0;

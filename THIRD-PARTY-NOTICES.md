@@ -6,7 +6,7 @@ This repository does not replace dependency licenses. Use each installed package
 | --- | --- | --- |
 | js-yaml | Template metadata | MIT, https://github.com/nodeca/js-yaml |
 | DSH packages / Cordis | External host and test SDK | MIT, https://github.com/deepseek-ai/deepseek-harness |
-| React / React DOM | Host-provided UI and test rendering | MIT, https://github.com/facebook/react |
+| React / React DOM / Scheduler | Host-provided on DSH. Bundled for the DSBot settings and workspace view, with their MIT notice included in the generated script. | MIT, https://github.com/facebook/react |
 | Playwright | Development-only browser tests | Apache-2.0, https://github.com/microsoft/playwright |
 | python-docx | DOCX content | MIT, https://github.com/python-openxml/python-docx |
 | python-pptx | PPTX content | MIT, https://github.com/scanny/python-pptx |

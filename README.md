@@ -1,8 +1,8 @@
-# DSH ZCode Office
+# ZCode Office for DSBot
 
-在 DSH 右侧栏查看 Office 文件、点选具体内容提出修改，把要求追加到指定会话草稿；也可以管理自己的模板库，选择工作区新建会话。
+适配 DSBot 0.4.1 的 Office 插件。在右侧工作区制作和查看 Office 文件、点选内容生成修改指令，也可以维护自己的模板库。原版 DSH 入口仍然可用。
 
-**非官方独立插件。** 名称沿用早期本地项目，不代表 DeepSeek 或 ZCode 官方产品。公开版 `1.3.0` 不包含旧本地版许可不明的 20 个模板、受限技能或任何个人配置。随包提供的是重新编写的四种基础制作技能及 3 个原创、虚构数据示例。
+**非官方独立插件。** 名称沿用早期本地项目，不代表 DeepSeek 或 ZCode 官方产品。随包提供四种基础制作技能及三个原创示例，示例使用虚构数据。适配版基于 [DSH ZCode Office](https://github.com/sonny-27/dsh-zcode-office) 1.3.0。
 
 ![Office 制作工作台](docs/images/workbench.png)
 
@@ -16,16 +16,16 @@
 | PDF | 打开后填写页码/位置和修改要求；不提供 PDF 对象点选 |
 | 模板 | 导入 DOCX/XLSX/PPTX/PDF、分类搜索、版本更新、归档恢复 |
 | Agent 入库 | `office_templates` 查询/导入/更新/归档/恢复，写入遵守宿主沙箱与审批 |
-| 会话 | 自动识别当前打开会话，或指定已有会话；可选工作区创建新会话 |
+| 会话 | DSBot 在右侧工作台追加到当前会话。原版 DSH 也可指定已有会话或在工作区新建会话 |
 
-**反馈只写草稿，不自动发送。** 插件本身不会执行这些修改；你确认并发送后，由会话中的 Agent 使用现有工具制作新文件，默认不覆盖原件。引用和附件通过新版原生追加接口保留；输入框锁定时明确报错。
+**反馈只写草稿，不自动发送。** 插件本身不会执行这些修改；你确认并发送后，由会话中的 Agent 使用现有工具制作新文件，默认不覆盖原件。填写前会检查当前会话和输入框是否可用，原有草稿文本会保留。
 
 ## 安装
 
-面向官方 DSH，Windows x64 是当前验证平台。2026-11-07 核对：npm `latest` 是 **0.2.1-rc.5**；GitHub 最新发布标签是 **0.2.2-rc.1**，但其同版本 npm 包尚未取得。两者验证范围不同，见[兼容性记录](docs/COMPATIBILITY.md)。不支持旧 Tauri 私有 API，不声称未来版本自动兼容。
+DSBot **0.4.1** 已在 Windows x64 上验证。原版 DSH 的验证边界见[兼容性记录](docs/COMPATIBILITY.md)。
 
-1. 从 [Releases](https://github.com/sonny-27/dsh-zcode-office/releases) 获取 `dsh-zcode-office-1.3.0.tgz`。也可克隆本仓库，在根目录运行 `npm pack --ignore-scripts`。
-2. 在 DSH 插件管理中添加本地 TGZ 包，确认插件已启用。任务空闲时正常退出并重开 DSH，避免打断正在运行的任务。本仓库不附带会自动覆盖 profile 的安装脚本。
+1. 从 [Releases](https://github.com/sonny-27/dsh-zcode-office-dsbot/releases) 下载 `dsh-zcode-office-1.4.0.tgz`。沿用包名 `dsh-zcode-office`，可用同一包名升级既有安装。也可在源码目录运行 `npm pack --ignore-scripts`。
+2. 在 DSBot 打开 **设置 → 插件 → 添加插件**，填入 TGZ 的本机绝对路径，安装完成后重开 DSBot。然后打开 **设置 → 引擎 → Office 工作台 → 在右侧打开**，或直接从右侧工作区选择 **Office 工作台**。
 3. 插件解析 Office 文件需要 Python 3.11+。建议独立虚拟环境，按 `native/requirements.txt` 安装依赖，再设置 `DSH_OFFICE_PYTHON` 为该环境 Python 的绝对路径。PPT 渲染另需 LibreOffice；可用 `DSH_OFFICE_SOFFICE` 指定 `soffice` 的绝对路径。
 
 ```powershell
@@ -38,7 +38,7 @@ py -3 -m venv "$env:USERPROFILE\.dsh-office-python"
 
 ## 点选反馈
 
-在会话生成的 Office 文件卡片或原生文件预览旁，点击带提示 **「Office 编辑」** 的检查图标。默认点击文件仍由原生预览处理，插件不会接管所有文件链接。
+在 DSBot 右侧打开 **Office 工作台**，填写 Office 文件的绝对路径并点 **点选文件**。如果右侧工作区已经打开兼容文件，也可点 **点选当前预览**。选中内容并填写修改要求后，可将指令追加到当前会话草稿。原版 DSH 仍可从会话文件卡片或预览中的 **Office 编辑** 进入。
 
 ![Word 图文点选](docs/images/word.png)
 
@@ -64,6 +64,8 @@ npm test
 python -m unittest discover -s test -p "native*_test.py"
 npm run test:host
 npm run test:browser
+npm run test:dsbot
+node scripts/build-dsbot.mjs --check
 npm run check:public
 ```
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0 - 2026-11-28
+
+- Adds Office Workbench to DS Bot 0.4.1 settings and its right workspace pane.
+- Reuses the Office viewers and template library, with a current-chat draft action in the right pane.
+- Applies host admission checks to Office routes and keeps the DSH client entry.
+- Verifies the standalone Windows host with Magpie loaded alongside Office.
+
 ## 1.3.0 - 2026-11-07
 
 First public distribution, derived from the locally developed Office workbench.

@@ -148,6 +148,7 @@ window.__ModuleLoader__.load({
       return current.id;
     }
     async function prepareDraft(ctx, sessionId, prompt, options = {}) {
+      if (ctx?.dsBot) return ctx.dsBot.appendDraft(sessionId, prompt);
       if (!sessionId || !prompt?.trim()) throw new Error("请选择目标会话并填写要求");
       const navigation = ctx?.get?.("uiWorkspace");
       const conversation = ctx?.get?.("conversation");
@@ -794,7 +795,7 @@ window.__ModuleLoader__.load({
             React.createElement("label", { className: "zco-field" }, "输出文件", React.createElement("input", { "aria-label": "输出文件", required: true, maxLength: 1000, value: request.output, onChange: event => update({ output: event.target.value }) })),
             React.createElement("label", { className: "zco-field" }, "目标会话", React.createElement("select", { "aria-label": "制作目标会话", value: request.target, onChange: event => update({ target: event.target.value }) },
               React.createElement("option", { value: "" }, current ? "当前会话：" + (current.displayTitle ?? current.id) : "当前未打开会话"), targets.map(item => React.createElement("option", { key: item.id, value: item.id }, item.displayTitle ?? item.id)))),
-            React.createElement("label", { className: "zco-field" }, "新会话工作区", React.createElement("select", { "aria-label": "新会话工作区", value: workspaceId, disabled: drafting, onChange: event => update({ workspace: event.target.value }) },
+            !ctx?.dsBot && React.createElement("label", { className: "zco-field" }, "新会话工作区", React.createElement("select", { "aria-label": "新会话工作区", value: workspaceId, disabled: drafting, onChange: event => update({ workspace: event.target.value }) },
               React.createElement("option", { value: "" }, "请选择工作区"), workspaces.map(item => React.createElement("option", { key: item.workspaceId, value: item.workspaceId },
                 (item.displayTitle ?? item.title ?? item.path) + (item.path && (item.displayTitle ?? item.title) ? " · " + item.path : ""))))),
             request.brief.trim() && validation ? React.createElement("div", { className: "zco-note", role: "alert" }, validation) : null,
@@ -803,7 +804,7 @@ window.__ModuleLoader__.load({
               React.createElement(IconButton, { icon: UI.IconCopyOutlineRegular, title: "复制制作指令", disabled: !prompt, onClick: () => void copy() }),
               React.createElement("button", { type: "submit", className: "zco-command zco-primary", title: "填入会话草稿，不自动发送", disabled: !prompt || drafting || !targets.some(item => item.id === targetId) },
                 React.createElement(UI.IconSendOutlineRegular, { size: 16 }), drafting ? "准备中" : "填入会话"),
-              React.createElement("button", { type: "button", className: "zco-command", title: "在指定工作区创建会话并填入草稿，不自动发送", disabled: !prompt || drafting || !workspaces.some(item => item.workspaceId === workspaceId), onClick: () => void create() },
+              !ctx?.dsBot && React.createElement("button", { type: "button", className: "zco-command", title: "在指定工作区创建会话并填入草稿，不自动发送", disabled: !prompt || drafting || !workspaces.some(item => item.workspaceId === workspaceId), onClick: () => void create() },
                 React.createElement(UI.IconPlusOutlineRegular, { size: 16 }), "新建会话并填入")),
             React.createElement("details", { open: error && !!prompt ? true : undefined }, React.createElement("summary", null, "制作指令"),
               React.createElement("textarea", { className: "zco-prompt", "aria-label": "制作指令", readOnly: true, value: prompt }))),
@@ -1047,6 +1048,10 @@ window.__ModuleLoader__.load({
     exports.apply = apply;
     exports.inject = ["slots", "locale", "sidebarRightTabs", "sidebarRight", "sessions", "workspaces"];
     exports.PointSelect = PointSelect;
+    exports.Page = Page;
+    exports.FileEditor = FileEditor;
+    exports.Logo = Logo;
+    exports.css = css;
     exports.hitShapes = hitShapes;
     exports.toggleSelection = toggleSelection;
     exports.buildEditPrompt = buildEditPrompt;
