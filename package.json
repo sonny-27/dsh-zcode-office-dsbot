@@ -1,6 +1,6 @@
 {
   "name": "dsh-zcode-office",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Office workbench and local template library for DS Bot 0.4 and DeepSeek Harness.",
   "type": "module",
   "main": "index.js",
@@ -23,7 +23,7 @@
   ],
   "engines": {
     "node": ">=22.19",
-    "dsh": "^0.2.1-rc.5 || ^0.2.2-rc.1"
+    "dsh": "^0.2.1-rc.5 || ^0.2.2-rc.1 || ^0.2.3-alpha.3"
   },
   "files": [
     "*.js",

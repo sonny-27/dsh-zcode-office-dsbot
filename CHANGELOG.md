@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.1 - 2026-12-06
+
+- Fixes Office routes refusing browser requests with an empty 403 on DSH 0.2.2-rc.2 and later, where `connection.browserPeer` is reserved for in-process callers and no longer equals the Peer admitted for a page.
+- Office routes now use the Peer the WebServer admits for the request; the route layout, JSON responses and client behavior are unchanged.
+- Keeps DS Bot 0.4.1 compatible: carriers that pass no Peer to handlers still use the previous `connection.admit` + `browserPeer` check.
+- Declares DSH `^0.2.3-alpha.3` in `engines.dsh`.
+
 ## 1.4.0 - 2026-11-28
 
 - Adds Office Workbench to DS Bot 0.4.1 settings and its right workspace pane.

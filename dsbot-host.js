@@ -14,11 +14,18 @@ export function isStandaloneDsBot(ctx) {
   }
 }
 
-export function officeAdmission(ctx, request, standalone) {
+export function officeAdmission(ctx, request, standalone, peer) {
+  // DSH >= 0.2.2-rc.2 hands the already-admitted Peer to the handler. Routes
+  // default to auth: 'required', so a handler that runs with a Peer has been
+  // authenticated; browserPeer is reserved for in-process calls and never
+  // equals a network request's Peer.
+  if (peer) return undefined
   const connection = ctx.get('connection')
   if (!connection || typeof connection.admit !== 'function') return standalone ? 401 : undefined
   const admission = connection.admit(request)
   if (admission.rejection) return admission.rejection
+  // Older carriers passed no Peer to handlers; keep the historical check there.
+  if (!connection.browserPeer) return undefined
   return admission.peer === connection.browserPeer ? undefined : 403
 }
 
@@ -26,8 +33,8 @@ export function installDsBotUI(ctx) {
   ctx.inject(['connection'], scope => scope.effect(() => {
     const { connection, webServer } = scope
     const asset = readFileSync(new URL('./dsbot-client.js', import.meta.url))
-    const disposeAsset = webServer.register({ kind: 'exact', path: officeAsset, resource(request) {
-      const refusal = officeAdmission(scope, request, true)
+    const disposeAsset = webServer.register({ kind: 'exact', path: officeAsset, resource(request, peer) {
+      const refusal = officeAdmission(scope, request, true, peer)
       return refusal ? new Response(null, { status: refusal }) : new Response(asset, { headers: {
         'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff',
       } })

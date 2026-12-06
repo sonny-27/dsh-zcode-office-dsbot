@@ -64,8 +64,8 @@ export function apply(ctx) {
   ]
   const disposers = routes.map(({ path, method, handler }) => ctx.webServer.register({
     kind: 'exact', path,
-    handler(req, res) {
-      const refusal = officeAdmission(ctx, req, standalone)
+    handler(req, res, peer) {
+      const refusal = officeAdmission(ctx, req, standalone, peer)
       if (refusal) { res.writeHead(refusal); return res.end() }
       if (req.method !== method.toUpperCase()) {
         res.writeHead(405, { allow: method.toUpperCase(), 'content-type': 'application/json; charset=utf-8' })

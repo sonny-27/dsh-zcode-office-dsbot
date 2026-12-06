@@ -24,7 +24,7 @@
 
 DSBot **0.4.1** 已在 Windows x64 上验证。原版 DSH 的验证边界见[兼容性记录](docs/COMPATIBILITY.md)。
 
-1. 从 [Releases](https://github.com/sonny-27/dsh-zcode-office-dsbot/releases) 下载 `dsh-zcode-office-1.4.0.tgz`。沿用包名 `dsh-zcode-office`，可用同一包名升级既有安装。也可在源码目录运行 `npm pack --ignore-scripts`。
+1. 从 [Releases](https://github.com/sonny-27/dsh-zcode-office-dsbot/releases) 下载 `dsh-zcode-office-1.4.1.tgz`。沿用包名 `dsh-zcode-office`，可用同一包名升级既有安装。也可在源码目录运行 `npm pack --ignore-scripts`。
 2. 在 DSBot 打开 **设置 → 插件 → 添加插件**，填入 TGZ 的本机绝对路径，安装完成后重开 DSBot。然后打开 **设置 → 引擎 → Office 工作台 → 在右侧打开**，或直接从右侧工作区选择 **Office 工作台**。
 3. 插件解析 Office 文件需要 Python 3.11+。建议独立虚拟环境，按 `native/requirements.txt` 安装依赖，再设置 `DSH_OFFICE_PYTHON` 为该环境 Python 的绝对路径。PPT 渲染另需 LibreOffice；可用 `DSH_OFFICE_SOFFICE` 指定 `soffice` 的绝对路径。
 
