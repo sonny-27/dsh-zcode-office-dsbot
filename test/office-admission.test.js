@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { officeAdmission } from '../dsbot-host.js'
+import { hasNativeDsBotUiLoader, installDsBotUI, officeAdmission } from '../dsbot-host.js'
 
 const ctxWith = connection => ({ get: name => (name === 'connection' ? connection : undefined) })
 
@@ -26,4 +26,17 @@ test('rejections and missing Connection keep their previous results', () => {
   assert.equal(officeAdmission(ctxWith(denying), {}, false), 401)
   assert.equal(officeAdmission(ctxWith(undefined), {}, true), 401)
   assert.equal(officeAdmission(ctxWith(undefined), {}, false), undefined)
+})
+
+test('installDsBotUI skips legacy module-entry patching when DS Bot 0.5 native UI plugin loader is active', () => {
+  const registered = []
+  const webServer = {
+    responderFor: path => path === '/api/ui-plugins/manifest' ? { resource: () => new Response('{}') } : undefined,
+    register: route => { registered.push(route); return () => {} },
+  }
+  assert.equal(hasNativeDsBotUiLoader(webServer), true)
+  installDsBotUI({
+    inject(_deps, fn) { fn({ connection: {}, webServer, effect: cb => cb() }) },
+  })
+  assert.deepEqual(registered, [])
 })

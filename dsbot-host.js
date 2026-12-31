@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 export const officeAsset = '/api/dsh-zcode-office/dsbot-ui'
+const nativeUiManifest = '/api/ui-plugins/manifest'
 
 export function isStandaloneDsBot(ctx) {
   const dir = ctx.get('profileContext')?.dir
@@ -12,6 +13,10 @@ export function isStandaloneDsBot(ctx) {
   } catch {
     return false
   }
+}
+
+export function hasNativeDsBotUiLoader(webServer) {
+  return typeof webServer?.responderFor === 'function' && typeof webServer.responderFor(nativeUiManifest)?.resource === 'function'
 }
 
 export function officeAdmission(ctx, request, standalone, peer) {
@@ -32,6 +37,9 @@ export function officeAdmission(ctx, request, standalone, peer) {
 export function installDsBotUI(ctx) {
   ctx.inject(['connection'], scope => scope.effect(() => {
     const { connection, webServer } = scope
+    // DS Bot 0.5+ discovers `package.json` `dsBot.ui` natively via /api/ui-plugins/manifest.
+    if (hasNativeDsBotUiLoader(webServer)) return () => {}
+
     const asset = readFileSync(new URL('./dsbot-client.js', import.meta.url))
     const disposeAsset = webServer.register({ kind: 'exact', path: officeAsset, resource(request, peer) {
       const refusal = officeAdmission(scope, request, true, peer)
@@ -71,7 +79,7 @@ export function installDsBotUI(ctx) {
       } })
       return true
     }
-    const bootstrap = `\nvoid import(${JSON.stringify(officeAsset)}).catch(error => console.warn('Office 工作台加载失败', error.message));\n`
+    const bootstrap = `\nvoid import(${JSON.stringify(`${officeAsset}?legacy=1`)}).catch(error => console.warn('Office 工作台加载失败', error.message));\n`
     async function mount(attempt) {
       if (stopped) return
       try {

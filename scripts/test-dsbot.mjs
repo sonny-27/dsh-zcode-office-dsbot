@@ -25,7 +25,7 @@ if (process.env.DSBOT_TEST_MAGPIE_DIR) {
 }
 const child = spawn(executable, ['--expose-internals', join(resources, 'app.asar', 'src', 'host.mjs')], {
   cwd: isolatedHome,
-  env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', DSH_HOME: isolatedHome, DS_BOT_APP: '1', DS_BOT_PORT: '0' },
+  env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', DSH_HOME: isolatedHome, DS_BOT_APP: '1', DS_BOT_PORT: '0', DS_BOT_RUNTIME_DIR: resources },
   stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
 })
 let browser, hostLog = ''
@@ -43,7 +43,9 @@ try {
     })
   })
   const origin = new URL(ready.url).origin
-  for (const path of ['/', '/api/dsh-zcode-office/list', '/api/dsh-zcode-office/dsbot-ui']) {
+  const manifestStatus = (await fetch(origin + '/api/ui-plugins/manifest')).status
+  const nativeUiLoader = manifestStatus === 401
+  for (const path of ['/', '/api/dsh-zcode-office/list', nativeUiLoader ? '/api/ui-plugins/manifest' : '/api/dsh-zcode-office/dsbot-ui']) {
     assert.equal((await fetch(origin + path)).status, 401, path)
   }
   browser = await chromium.launch(process.env.OFFICE_BROWSER_CHANNEL === 'chromium' ? {} : { channel: 'chrome' })
@@ -52,8 +54,8 @@ try {
   page.on('pageerror', error => errors.push(redact(error.message)))
   page.on('console', message => { if (/Office 工作台加载失败|slot view failed/i.test(message.text())) errors.push(redact(message.text())) })
   await page.goto(ready.url)
-  await page.waitForFunction(() => globalThis.dsBotPlugins?.getSnapshot?.()?.some(entry => entry.id === 'dsh-zcode-office' && entry.status === 'active'))
-  if (magpie) await page.waitForFunction(() => globalThis.dsBotPlugins?.getSnapshot?.()?.some(entry => entry.id === 'magpie-subscription' && entry.status === 'active'))
+  await page.waitForFunction(() => globalThis.dsBotPlugins?.getSnapshot?.()?.some(entry => (entry.id === 'bundle:dsh-zcode-office' || entry.id === 'dsh-zcode-office') && entry.status === 'active'))
+  if (magpie) await page.waitForFunction(() => globalThis.dsBotPlugins?.getSnapshot?.()?.some(entry => (entry.id === 'bundle:dsh-magpie-catalog-sync' || entry.id === 'magpie-subscription') && entry.status === 'active'))
   const privacy = page.getByRole('button', { name: /^(全部关闭|Turn all off)$/ })
   await privacy.waitFor({ timeout: 2500 }).catch(() => {})
   if (await privacy.isVisible()) await privacy.click()
@@ -62,13 +64,19 @@ try {
   await page.getByRole('menuitem', { name: /^(设置|Settings)$/ }).press('Enter')
   const entry = page.locator('.bt-settings-nav').getByRole('button', { name: 'Office 工作台', exact: true })
   await entry.waitFor()
+  if (magpie) {
+    const magpieEntry = page.locator('.bt-settings-nav').getByRole('button', { name: 'Magpie 订阅', exact: true })
+    await magpieEntry.waitFor()
+    await magpieEntry.dispatchEvent('click')
+    await page.locator('.bt-settings-main').getByRole('textbox', { name: 'Magpie API 地址' }).waitFor()
+  }
   await entry.dispatchEvent('click')
   const settings = page.locator('.bt-settings-main')
   await settings.getByRole('textbox', { name: '制作要求' }).waitFor()
   await settings.getByRole('button', { name: '在右侧打开' }).dispatchEvent('click')
   const panel = page.locator('.dsb-ws-pane').getByRole('textbox', { name: '制作要求' })
   await panel.waitFor()
-  const composer = page.locator('textarea[data-composer-input]').filter({ visible: true })
+  const composer = page.locator('textarea[data-bt-composer-input], textarea[data-composer-input]').filter({ visible: true })
   const canDraft = await composer.isEnabled()
   if (canDraft) await composer.fill('Existing quick draft.')
   await panel.fill('Create a fictional test summary.')

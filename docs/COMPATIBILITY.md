@@ -1,5 +1,13 @@
 # 兼容性与验证边界
 
+## DSBot 0.5.0（DSH 0.4.0-rc.1）
+
+2027-01-01 使用本机 Windows x64 安装版 **DS Bot 0.5.0**（内嵌 `@deepseek-ai/dsh@0.4.0-rc.1`、`dsbot-engine@0.2.1`）启动独立测试配置，并在真实浏览器中验证：
+
+- 通过 `package.json` 中的 `dsBot.ui` 声明由 DS Bot 0.5.0 原生 `/api/ui-plugins/manifest` 发现并加载 ESM `dsbot-client.js`，不再修改入口模块或争夺根路由；
+- 原生设置页中的「Office 工作台」与「Magpie 订阅」共存渲染，右侧工作区原生「Office 工作台」标签页正常打开，真实 XLSX 解析与网格点选正常，未认证请求返回 HTTP 401；
+- 草稿追加同时兼容 DS Bot 0.5 的 `textarea[data-bt-composer-input]` 与 DS Bot 0.4 的 `textarea[data-composer-input]`，并支持 DS Bot 0.5 的多标签 `rightPanel.previews`。
+
 ## DSBot 0.4.1
 
 2026-11-28 使用 Windows x64 发布版 **0.4.1** 启动独立的测试配置，并在浏览器中验证原生设置入口、右侧 Office 工作台、真实 XLSX 解析及选取单元格的界面。将 Magpie 订阅一同载入并确认两个插件 UI 均激活。未提供会话模型，真实 DSBot 测试限于面板和文件处理；草稿追加与新会话由下面的 DSH 测试覆盖。DSBot 的设置页适合查看和管理模板，从右侧工作台进入才会关联当前会话。

@@ -35,7 +35,8 @@ function draftContext(team, id) {
     sessions: { list: { subscribe: () => () => {}, getSnapshot: (() => { const value = session(); return () => value })() } },
     dsBot: { appendDraft(target, prompt) {
       if (!id || target !== id || !current()) throw new Error('当前会话已切换，请回到原会话或复制指令。')
-      const candidates = [...document.querySelectorAll('textarea[data-composer-input]')]
+      // DS Bot 0.5 uses `data-bt-composer-input`; DS Bot 0.4 used `data-composer-input`.
+      const candidates = [...document.querySelectorAll('textarea[data-bt-composer-input], textarea[data-composer-input]')]
         .filter(element => !element.disabled && !element.readOnly && element.getClientRects().length > 0)
       if (candidates.length !== 1) throw new Error('当前输入框不可用，请复制指令。')
       const field = candidates[0]
@@ -47,12 +48,20 @@ function draftContext(team, id) {
   }
 }
 
-function Workbench({ team, sessionId }) {
+let workspaceActions
+function CaptureActions({ actions }) {
+  if (actions?.setRightPanelTab) workspaceActions = actions
+  return null
+}
+
+function Workbench({ team, sessionId, actions }) {
+  if (actions?.setRightPanelTab) workspaceActions = actions
   const [pathInput, setPath] = React.useState('')
   const [selected, select] = React.useState('')
   const [feedback, setFeedback] = React.useState('')
   const ctx = React.useMemo(() => draftContext(team, sessionId), [team, sessionId])
-  const chosen = team?.snapshots?.ui?.()?.rightPanel?.file
+  const rightPanel = team?.snapshots?.ui?.()?.rightPanel
+  const chosen = rightPanel?.previews?.[rightPanel?.tab]?.path || rightPanel?.file
   const choose = input => {
     const value = input?.trim().replace(/^"(.*)"$/, '$1')
     if (!office.absoluteOfficePath(value)) { setFeedback('请输入 Office 文件的绝对路径。'); return }
@@ -102,24 +111,30 @@ function Settings({ readOnly, close }) {
     h(Workbench, {}))
 }
 
-let workspaceActions
-function CaptureActions({ actions }) {
-  if (actions?.setRightPanelTab) workspaceActions = actions
-  return null
+// Native DS Bot 0.5+ UI plugin entry (`package.json` `dsBot.ui`).
+export function apply(ctx) {
+  ctx.effect(() => {
+    const style = document.createElement('style')
+    style.textContent = office.css + '\n.zco-dsbot-root{min-width:0;max-width:100%;height:100%;overflow:auto}.zco-dsbot-shell{min-width:0}.zco-dsbot-open{display:flex;flex-wrap:wrap;gap:6px;padding:8px}.zco-dsbot-open input{flex:1;min-width:120px;color:inherit;background:transparent;border:1px solid var(--bt-line-2,#8886);border-radius:6px;padding:6px}.zco-dsbot-shell [hidden]{display:none!important}'
+    document.head.append(style)
+    return () => style.remove()
+  })
+  ctx.slot({ name: 'shell.overlay', id: 'office-actions' }, CaptureActions)
+  ctx.slot({ name: slot, id: prefix, meta: { label: settingsName, icon: office.Logo } }, isolated(Workbench))
+  ctx.slot({ name: 'settings.section', id: prefix, priority: 85, meta: { label: settingsName, sync: true } }, isolated(Settings))
 }
-function register() {
+
+export default apply
+
+// Legacy DS Bot 0.4.1 fallback when injected via `?legacy=1`.
+function registerLegacy() {
   const runtime = globalThis.dsBotPlugins
   if (!runtime?.use) return
-  runtime.use({ id: 'dsh-zcode-office', name: settingsName }, ctx => {
-    ctx.effect(() => {
-      const style = document.createElement('style')
-      style.textContent = office.css + '\n.zco-dsbot-root{min-width:0;max-width:100%;height:100%;overflow:auto}.zco-dsbot-shell{min-width:0}.zco-dsbot-open{display:flex;flex-wrap:wrap;gap:6px;padding:8px}.zco-dsbot-open input{flex:1;min-width:120px;color:inherit;background:transparent;border:1px solid var(--bt-line-2,#8886);border-radius:6px;padding:6px}.zco-dsbot-shell [hidden]{display:none!important}'
-      document.head.append(style)
-      return () => style.remove()
-    })
-    ctx.slot({ name: 'shell.overlay', id: 'office-actions' }, CaptureActions)
-    ctx.slot({ name: slot, id: prefix, meta: { label: settingsName, icon: office.Logo } }, isolated(Workbench))
-    ctx.slot({ name: 'settings.section', id: prefix, priority: 85, meta: { label: settingsName, sync: true } }, isolated(Settings))
-  })
+  runtime.use({ id: 'dsh-zcode-office', name: settingsName }, apply)
 }
-register()
+
+try {
+  if (typeof import.meta?.url === 'string' && new URL(import.meta.url).searchParams.get('legacy') === '1') {
+    registerLegacy()
+  }
+} catch { /* Non-browser / test evaluation. */ }

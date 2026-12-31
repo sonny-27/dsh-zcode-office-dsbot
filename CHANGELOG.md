@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0 - 2027-01-01
+
+- Adds DS Bot 0.5.0 (DSH 0.4.0-rc.1) support via native `dsBot.ui` manifest discovery (`/api/ui-plugins/manifest`) and exported ESM `apply(ctx)` entry, without monkeypatching DS Bot's frontend entry bundle on DS Bot 0.5+.
+- Updates draft insertion to support DS Bot 0.5's `textarea[data-bt-composer-input]` composer alongside DS Bot 0.4's `textarea[data-composer-input]`, and supports DS Bot 0.5's multi-tab `rightPanel.previews` preview lookup.
+- Expands `engines.dsh` and `@deepseek-ai/dsh-*` `peerDependencies` to include `^0.3.0-alpha.0 || ^0.4.0-rc.1` while retaining DS Bot 0.4.1 and DSH Web compatibility.
+
 ## 1.4.1 - 2026-12-06
 
 - Fixes Office routes refusing browser requests with an empty 403 on DSH 0.2.2-rc.2 and later, where `connection.browserPeer` is reserved for in-process callers and no longer equals the Peer admitted for a page.
